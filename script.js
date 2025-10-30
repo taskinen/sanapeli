@@ -110,9 +110,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Remove emoji overlay if it exists
             const wrapper = imageWrappers[index];
-            const existingOverlay = wrapper.querySelector('.emoji-overlay');
-            if (existingOverlay) {
-                existingOverlay.remove();
+            if (wrapper) {
+                const existingOverlay = wrapper.querySelector('.emoji-overlay');
+                if (existingOverlay) {
+                    existingOverlay.remove();
+                }
             }
         });
         imageOptionsContainer.style.display = 'flex';
@@ -212,9 +214,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Remove emoji overlay if it exists
             const wrapper = imageWrappers[index];
-            const existingOverlay = wrapper.querySelector('.emoji-overlay');
-            if (existingOverlay) {
-                existingOverlay.remove();
+            if (wrapper) {
+                const existingOverlay = wrapper.querySelector('.emoji-overlay');
+                if (existingOverlay) {
+                    existingOverlay.remove();
+                }
             }
         });
 
@@ -278,10 +282,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     // Create and add emoji overlay
                     const wrapper = imageWrappers[index];
-                    const emojiSpan = document.createElement('span');
-                    emojiSpan.className = 'emoji-overlay';
-                    emojiSpan.textContent = petsEmojis[optionValue];
-                    wrapper.appendChild(emojiSpan);
+                    if (wrapper) {
+                        const emojiSpan = document.createElement('span');
+                        emojiSpan.className = 'emoji-overlay';
+                        emojiSpan.textContent = petsEmojis[optionValue];
+                        wrapper.appendChild(emojiSpan);
+                    }
                 } else { // colors
                     let colorToDisplay = optionValue.toLowerCase();
                     if (optionValue.toLowerCase() === 'brown') {

@@ -73,20 +73,24 @@ body {
 .quiz-option-wrapper {
     position: relative;
     display: inline-block;
+    width: 150px;
+    height: 150px;
+    flex-shrink: 0;
 }
 
 /* Emoji overlay for pets */
 .emoji-overlay {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    top: 2px;
+    left: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 80px;
     pointer-events: none;
+    user-select: none;
 }
 
 .quiz-image:hover {
@@ -186,10 +190,19 @@ body {
         gap: 10px; /* Adjust gap for vertical layout */
     }
 
+    .quiz-option-wrapper {
+        width: 70%;
+        max-width: 200px;
+        height: 200px;
+    }
+
     .quiz-image {
-        width: 70%; /* Make images take up more width */
-        max-width: 200px; /* But not excessively large */
-        height: auto; /* Maintain aspect ratio */
+        width: 100%;
+        height: 100%;
+    }
+
+    .emoji-overlay {
+        font-size: 100px;
     }
 
     #word-display {
