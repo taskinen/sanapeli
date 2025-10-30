@@ -13,6 +13,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const categoryBodypartsButton = document.getElementById('category-bodyparts');
     const categoryColorsButton = document.getElementById('category-colors');
 
+    // Level 2 DOM elements
+    const levelDisplay = document.getElementById('level-display');
+    const level2Container = document.getElementById('level2-container');
+    const colorBox = document.getElementById('color-box');
+    const bodypartImage = document.getElementById('bodypart-image');
+    const colorInput = document.getElementById('color-input');
+    const submitAnswerButton = document.getElementById('submit-answer');
+
     // --- Configuration ---
     const imageDirectory = 'images/';
     const bodyPartsWords = [
@@ -39,6 +47,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let availableWords = [];
     let score = 0;
     let totalQuestions = 0;
+    let currentLevel = 1;
+    let level2Score = 0;
+    let level2TotalQuestions = 0;
+    let level2AvailableWords = [];
 
     function shuffleArray(array) {
         for (let i = array.length - 1; i > 0; i--) {
@@ -53,6 +65,10 @@ document.addEventListener('DOMContentLoaded', () => {
         words = [];
         availableWords = [];
         currentCategory = '';
+        currentLevel = 1;
+        level2Score = 0;
+        level2TotalQuestions = 0;
+        level2AvailableWords = [];
 
         feedbackDisplay.textContent = '';
         nextButton.style.display = 'none';
@@ -71,6 +87,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         imageOptionsContainer.style.display = 'flex';
         scoreDisplay.style.display = 'block';
+        level2Container.style.display = 'none';
+        levelDisplay.textContent = 'Level 1';
+        colorInput.value = '';
+        colorBox.style.display = 'none';
+        bodypartImage.style.display = 'none';
     }
 
     function startGame(category) {
@@ -112,6 +133,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function startNewRound() {
         if (availableWords.length === 0) {
+            // Check if we should start level 2
+            if (currentLevel === 1) {
+                startLevel2();
+                return;
+            }
+
+            // Otherwise, end the game
             let endMessage = '';
             const percentage = totalQuestions > 0 ? (score / totalQuestions) * 100 : 0;
             if (percentage < 40) {
@@ -240,12 +268,148 @@ document.addEventListener('DOMContentLoaded', () => {
         nextButton.style.display = 'inline-block';
     }
 
+    function startLevel2() {
+        currentLevel = 2;
+        levelDisplay.textContent = 'Level 2';
+
+        if (currentCategory === 'colors') {
+            wordDisplay.textContent = 'Type the color name!';
+            colorInput.placeholder = 'Type the color name...';
+        } else if (currentCategory === 'bodyparts') {
+            wordDisplay.textContent = 'Type the body part name!';
+            colorInput.placeholder = 'Type the body part name...';
+        }
+
+        // Hide level 1 elements
+        imageOptionsContainer.style.display = 'none';
+        nextButton.style.display = 'none';
+
+        // Show level 2 elements
+        level2Container.style.display = 'flex';
+
+        // Reset level 2 score and prepare words
+        level2Score = 0;
+        level2TotalQuestions = 0;
+
+        if (currentCategory === 'colors') {
+            level2AvailableWords = [...colorWords];
+        } else if (currentCategory === 'bodyparts') {
+            level2AvailableWords = [...bodyPartsWords];
+        }
+
+        shuffleArray(level2AvailableWords);
+
+        scoreDisplay.textContent = `Score: ${level2Score}`;
+        feedbackDisplay.textContent = '';
+
+        startLevel2Round();
+    }
+
+    function startLevel2Round() {
+        if (level2AvailableWords.length === 0) {
+            // End of level 2
+            let endMessage = '';
+            const totalScore = score + level2Score;
+            const totalQs = totalQuestions + level2TotalQuestions;
+            const percentage = totalQs > 0 ? (totalScore / totalQs) * 100 : 0;
+
+            if (percentage < 40) {
+                endMessage = 'Keep practicing!';
+            } else if (percentage < 70) {
+                endMessage = 'You will learn these!';
+            } else if (percentage < 99) {
+                endMessage = 'Almost perfect, keep practicing!';
+            } else {
+                endMessage = 'Perfect!';
+            }
+            wordDisplay.textContent = endMessage;
+
+            level2Container.style.display = 'none';
+            feedbackDisplay.textContent = `Level 1: ${score} / ${totalQuestions}\nLevel 2: ${level2Score} / ${level2TotalQuestions}\nTotal: ${totalScore} / ${totalQs}`;
+            scoreDisplay.style.display = 'none';
+            newGameButton.style.display = 'inline-block';
+            return;
+        }
+
+        feedbackDisplay.textContent = '';
+        colorInput.value = '';
+        colorInput.disabled = false;
+        submitAnswerButton.disabled = false;
+
+        const selectedItem = level2AvailableWords.pop();
+        level2TotalQuestions++;
+
+        if (currentCategory === 'colors') {
+            currentWord = selectedItem;
+
+            // Hide body part image, show color box
+            bodypartImage.style.display = 'none';
+            colorBox.style.display = 'block';
+
+            // Set the color box
+            let colorToDisplay = selectedItem.toLowerCase();
+            if (selectedItem.toLowerCase() === 'brown') {
+                colorToDisplay = '#8B4513';
+            }
+            colorBox.style.backgroundColor = colorToDisplay;
+        } else if (currentCategory === 'bodyparts') {
+            currentFilename = selectedItem;
+            currentWord = currentFilename.substring(0, currentFilename.lastIndexOf('.'));
+
+            // Hide color box, show body part image
+            colorBox.style.display = 'none';
+            bodypartImage.style.display = 'block';
+            bodypartImage.src = `${imageDirectory}${selectedItem}`;
+            bodypartImage.alt = currentWord;
+        }
+
+        scoreDisplay.textContent = `Score: ${level2Score}`;
+
+        // Focus on input
+        colorInput.focus();
+    }
+
+    function handleLevel2Submit() {
+        const userAnswer = colorInput.value.trim();
+
+        if (!userAnswer) {
+            return;
+        }
+
+        colorInput.disabled = true;
+        submitAnswerButton.disabled = true;
+
+        if (userAnswer.toLowerCase() === currentWord.toLowerCase()) {
+            feedbackDisplay.textContent = 'Correct!';
+            feedbackDisplay.style.color = 'green';
+            level2Score++;
+        } else {
+            feedbackDisplay.textContent = `Incorrect. The correct answer was: ${currentWord}`;
+            feedbackDisplay.style.color = 'red';
+        }
+
+        scoreDisplay.textContent = `Score: ${level2Score}`;
+
+        // Auto-advance after 1.5 seconds
+        setTimeout(() => {
+            startLevel2Round();
+        }, 1500);
+    }
+
     function initializeGame() {
         categoryBodypartsButton.addEventListener('click', () => startGame('bodyparts'));
         categoryColorsButton.addEventListener('click', () => startGame('colors'));
 
         nextButton.addEventListener('click', startNewRound);
         newGameButton.addEventListener('click', resetGame);
+
+        // Level 2 event listeners
+        submitAnswerButton.addEventListener('click', handleLevel2Submit);
+        colorInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleLevel2Submit();
+            }
+        });
 
         resetGame();
     }

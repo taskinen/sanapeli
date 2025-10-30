@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Soljan kakkosten sanapeli</title>
+    <title>Englannin sanapeli</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Soljan kakkosten sanapeli</h1>
+    <h1>Englannin sanapeli</h1>
 
     <div id="category-selection">
         <h2>Choose a category:</h2>
@@ -16,12 +16,19 @@
     </div>
 
     <div id="game-container" style="display: none;">
+        <div id="level-display">Level 1</div>
         <div id="word-display">Word</div>
         <div id="score-display">Score: 0 / 0</div> <!-- Add score display -->
         <div id="image-options">
             <img src="" alt="Option 1" class="quiz-image">
             <img src="" alt="Option 2" class="quiz-image">
             <img src="" alt="Option 3" class="quiz-image">
+        </div>
+        <div id="level2-container" style="display: none;">
+            <div id="color-box"></div>
+            <img id="bodypart-image" src="" alt="Body part">
+            <input type="text" id="color-input" placeholder="Type the name...">
+            <button id="submit-answer">Submit</button>
         </div>
         <div id="feedback"></div>
         <button id="next-button" style="display: none;">Next Word</button>
