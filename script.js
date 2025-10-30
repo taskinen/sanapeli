@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const wordDisplay = document.getElementById('word-display');
     const imageOptionsContainer = document.getElementById('image-options');
+    const imageWrappers = imageOptionsContainer.querySelectorAll('.quiz-option-wrapper');
     const imageElements = imageOptionsContainer.querySelectorAll('.quiz-image');
     const feedbackDisplay = document.getElementById('feedback');
     const nextButton = document.getElementById('next-button');
@@ -12,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const gameContainer = document.getElementById('game-container');
     const categoryBodypartsButton = document.getElementById('category-bodyparts');
     const categoryColorsButton = document.getElementById('category-colors');
+    const categoryPetsButton = document.getElementById('category-pets');
 
     // Level 2 DOM elements
     const levelDisplay = document.getElementById('level-display');
@@ -37,6 +39,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const colorWords = [
         'Green', 'Grey', 'Brown', 'Red', 'Pink', 'White', 'Black', 'Blue', 'Yellow', 'Orange', 'Purple'
     ];
+    const petsWords = [
+        'a cat', 'a guinea pig', 'a dog', 'a hamster', 'a lizard', 'a snake',
+        'a horse', 'a spider', 'a budgie', 'a rabbit', 'a goldfish', 'a tortoise'
+    ];
+    const petsEmojis = {
+        'a cat': '🐱',
+        'a guinea pig': '🐹',
+        'a dog': '🐶',
+        'a hamster': '🐹',
+        'a lizard': '🦎',
+        'a snake': '🐍',
+        'a horse': '🐴',
+        'a spider': '🕷️',
+        'a budgie': '🦜',
+        'a rabbit': '🐰',
+        'a goldfish': '🐠',
+        'a tortoise': '🐢'
+    };
     // --- End Configuration ---
 
     let words = []; // This will be set based on category selection
@@ -77,13 +97,23 @@ document.addEventListener('DOMContentLoaded', () => {
         categorySelectionContainer.style.display = 'flex';
         gameContainer.style.display = 'none';
 
-        imageElements.forEach(img => {
+        imageElements.forEach((img, index) => {
             img.style.backgroundColor = '';
             img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
             img.alt = 'Option';
             img.style.display = 'inline-block';
             img.classList.remove('correct', 'incorrect');
             img.style.opacity = 1;
+            img.textContent = '';
+            img.style.fontSize = '';
+            delete img.dataset.emoji;
+
+            // Remove emoji overlay if it exists
+            const wrapper = imageWrappers[index];
+            const existingOverlay = wrapper.querySelector('.emoji-overlay');
+            if (existingOverlay) {
+                existingOverlay.remove();
+            }
         });
         imageOptionsContainer.style.display = 'flex';
         scoreDisplay.style.display = 'block';
@@ -91,6 +121,8 @@ document.addEventListener('DOMContentLoaded', () => {
         levelDisplay.textContent = 'Level 1';
         colorInput.value = '';
         colorBox.style.display = 'none';
+        colorBox.textContent = '';
+        colorBox.style.fontSize = '';
         bodypartImage.style.display = 'none';
     }
 
@@ -100,6 +132,8 @@ document.addEventListener('DOMContentLoaded', () => {
             words = [...bodyPartsWords];
         } else if (category === 'colors') {
             words = [...colorWords];
+        } else if (category === 'pets') {
+            words = [...petsWords];
         }
 
         if (words.length < 3) {
@@ -164,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
         feedbackDisplay.textContent = '';
         nextButton.style.display = 'none';
 
-        imageElements.forEach(img => {
+        imageElements.forEach((img, index) => {
             img.classList.remove('correct', 'incorrect');
             img.style.opacity = 1;
             img.onclick = handleImageClick;
@@ -172,6 +206,16 @@ document.addEventListener('DOMContentLoaded', () => {
             img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
             img.alt = 'Option';
             img.style.display = 'inline-block';
+            img.textContent = '';
+            img.style.fontSize = '';
+            delete img.dataset.emoji;
+
+            // Remove emoji overlay if it exists
+            const wrapper = imageWrappers[index];
+            const existingOverlay = wrapper.querySelector('.emoji-overlay');
+            if (existingOverlay) {
+                existingOverlay.remove();
+            }
         });
 
         const selectedItem = availableWords.pop();
@@ -182,6 +226,10 @@ document.addEventListener('DOMContentLoaded', () => {
             currentFilename = selectedItem;
             currentWord = currentFilename.substring(0, currentFilename.lastIndexOf('.'));
             incorrectOptionsSource = bodyPartsWords.filter(w => w !== currentFilename);
+        } else if (currentCategory === 'pets') {
+            currentWord = selectedItem;
+            currentFilename = selectedItem;
+            incorrectOptionsSource = petsWords.filter(p => p !== currentWord);
         } else { // colors
             currentWord = selectedItem;
             currentFilename = selectedItem;
@@ -221,6 +269,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     const filenameForData = optionValue.includes('/') ? optionValue.substring(optionValue.lastIndexOf('/') + 1) : optionValue;
                     img.dataset.word = filenameForData.substring(0, filenameForData.lastIndexOf('.'));
                     img.alt = img.dataset.word;
+                } else if (currentCategory === 'pets') {
+                    // Display emoji using overlay span
+                    img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+                    img.style.backgroundColor = 'transparent';
+                    img.alt = optionValue;
+                    img.dataset.word = optionValue;
+
+                    // Create and add emoji overlay
+                    const wrapper = imageWrappers[index];
+                    const emojiSpan = document.createElement('span');
+                    emojiSpan.className = 'emoji-overlay';
+                    emojiSpan.textContent = petsEmojis[optionValue];
+                    wrapper.appendChild(emojiSpan);
                 } else { // colors
                     let colorToDisplay = optionValue.toLowerCase();
                     if (optionValue.toLowerCase() === 'brown') {
@@ -278,6 +339,9 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (currentCategory === 'bodyparts') {
             wordDisplay.textContent = 'Type the body part name!';
             colorInput.placeholder = 'Type the body part name...';
+        } else if (currentCategory === 'pets') {
+            wordDisplay.textContent = 'Type the pet name (remember "a")!';
+            colorInput.placeholder = 'Type the pet name (e.g., a cat)...';
         }
 
         // Hide level 1 elements
@@ -295,6 +359,8 @@ document.addEventListener('DOMContentLoaded', () => {
             level2AvailableWords = [...colorWords];
         } else if (currentCategory === 'bodyparts') {
             level2AvailableWords = [...bodyPartsWords];
+        } else if (currentCategory === 'pets') {
+            level2AvailableWords = [...petsWords];
         }
 
         shuffleArray(level2AvailableWords);
@@ -352,6 +418,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 colorToDisplay = '#8B4513';
             }
             colorBox.style.backgroundColor = colorToDisplay;
+            colorBox.textContent = '';
         } else if (currentCategory === 'bodyparts') {
             currentFilename = selectedItem;
             currentWord = currentFilename.substring(0, currentFilename.lastIndexOf('.'));
@@ -361,6 +428,17 @@ document.addEventListener('DOMContentLoaded', () => {
             bodypartImage.style.display = 'block';
             bodypartImage.src = `${imageDirectory}${selectedItem}`;
             bodypartImage.alt = currentWord;
+        } else if (currentCategory === 'pets') {
+            currentWord = selectedItem;
+
+            // Hide body part image, show color box with emoji
+            bodypartImage.style.display = 'none';
+            colorBox.style.display = 'flex';
+            colorBox.style.alignItems = 'center';
+            colorBox.style.justifyContent = 'center';
+            colorBox.style.backgroundColor = 'transparent';
+            colorBox.style.fontSize = '100px';
+            colorBox.textContent = petsEmojis[selectedItem];
         }
 
         scoreDisplay.textContent = `Score: ${level2Score}`;
@@ -399,6 +477,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function initializeGame() {
         categoryBodypartsButton.addEventListener('click', () => startGame('bodyparts'));
         categoryColorsButton.addEventListener('click', () => startGame('colors'));
+        categoryPetsButton.addEventListener('click', () => startGame('pets'));
 
         nextButton.addEventListener('click', startNewRound);
         newGameButton.addEventListener('click', resetGame);
