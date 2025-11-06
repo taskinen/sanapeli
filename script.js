@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
     const petsEmojis = {
         'a cat': '🐱',
-        'a guinea pig': '🐹',
+        'a guinea pig': '🐭',
         'a dog': '🐶',
         'a hamster': '🐹',
         'a lizard': '🦎',
@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'a spider': '🕷️',
         'a budgie': '🦜',
         'a rabbit': '🐰',
-        'a goldfish': '🐠',
+        'a goldfish': '🐟',
         'a tortoise': '🐢'
     };
     // --- End Configuration ---
